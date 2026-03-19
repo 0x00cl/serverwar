@@ -1,0 +1,21 @@
+[{
+    "lang": "curl",
+    "label": "cURL",
+    "source": "curl -X POST https://api.serverwar.0x00.cl/v1/servers/198.51.100.1/attack \\\n  -H \"Authorization: Bearer YOUR_API_KEY\" \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-API-Client: web\" \\\n  -d '{\"source_server_ip\": \"203.0.113.5\"}'"
+}, {
+    "lang": "python",
+    "label": "Python (httpx)",
+    "source": "import httpx\n\nresponse = httpx.post(\n    \"https://api.serverwar.0x00.cl/v1/servers/198.51.100.1/attack\",\n    json={\"source_server_ip\": \"203.0.113.5\"},\n    headers={\n        \"Authorization\": \"Bearer YOUR_API_KEY\",\n        \"Content-Type\": \"application/json\",\n        \"X-API-Client\": \"web\"\n    }\n)\nprint(response.json())"
+}, {
+    "lang": "Java",
+    "source": "import java.net.URI;\nimport java.net.http.HttpClient;\nimport java.net.http.HttpRequest;\nimport java.net.http.HttpResponse;\n\nHttpClient client = HttpClient.newHttpClient();\nHttpRequest request = HttpRequest.newBuilder()\n    .uri(URI.create(\"https://api.serverwar.0x00.cl/v1/servers/198.51.100.1/attack\"))\n    .header(\"Authorization\", \"Bearer YOUR_API_KEY\")\n    .header(\"Content-Type\", \"application/json\")\n    .header(\"X-API-Client\", \"web\")\n    .POST(HttpRequest.BodyPublishers.ofString(\"{\\\"source_server_ip\\\": \\\"203.0.113.5\\\"}\"))\n    .build();\n\nHttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());\nSystem.out.println(response.body());"
+}, {
+    "lang": "Go",
+    "source": "package main\n\nimport (\n\t\"bytes\"\n\t\"net/http\"\n)\n\nfunc main() {\n\tdata := []byte(`{\"source_server_ip\": \"203.0.113.5\"}`)\n\treq, _ := http.NewRequest(\"POST\", \"https://api.serverwar.0x00.cl/v1/servers/198.51.100.1/attack\", bytes.NewBuffer(data))\n\treq.Header.Set(\"Authorization\", \"Bearer YOUR_API_KEY\")\n\treq.Header.Set(\"Content-Type\", \"application/json\")\n\treq.Header.Set(\"X-API-Client\", \"web\")\n\n\tclient := &http.Client{}\n\tresp, _ := client.Do(req)\n\tdefer resp.Body.Close()\n\t// handle response\n}"
+}, {
+    "lang": "Ruby",
+    "source": "require 'net/http'\nrequire 'json'\n\nuri = URI('https://api.serverwar.0x00.cl/v1/servers/198.51.100.1/attack')\nhttp = Net::HTTP.new(uri.host, uri.port)\nhttp.use_ssl = true\n\nrequest = Net::HTTP::Post.new(uri)\nrequest['Authorization'] = 'Bearer YOUR_API_KEY'\nrequest['Content-Type'] = 'application/json'\nrequest['X-API-Client'] = 'web'\nrequest.body = JSON.generate({ source_server_ip: '203.0.113.5' })\n\nresponse = http.request(request)\nputs response.body"
+}, {
+    "lang": "PowerShell",
+    "source": "$body = @{\n    source_server_ip = \"203.0.113.5\"\n} | ConvertTo-Json\n\nInvoke-RestMethod -Uri \"https://api.serverwar.0x00.cl/v1/servers/198.51.100.1/attack\" `\n    -Method Post `\n    -Headers @{\n        \"Authorization\" = \"Bearer YOUR_API_KEY\"\n        \"Content-Type\" = \"application/json\"\n        \"X-API-Client\" = \"web\"\n    } `\n    -Body $body"
+}]

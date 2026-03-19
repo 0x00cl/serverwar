@@ -1,0 +1,69 @@
+services:
+  api:
+    build:
+      context: .
+      dockerfile: Containerfile
+    ports:
+      - "8080:8080"
+    environment:
+      - SERVER_PORT=8080
+      - DATABASE_URL=postgres://postgres:postgres@postgres:5432/serverwar?sslmode=disable
+      - REDIS_URL=redis://redis:6379/0
+      - GAME_IP_RANGE=10.0.0.0/16
+      - GAME_INITIAL_SERVERS=3
+      - GAME_SERVER_BANDWIDTH=100
+      - GAME_SERVER_CPU_MEMORY=100
+      - GAME_ATTACK_COOLDOWN=1m
+      - LOG_LEVEL=info
+      - SECURITY_API_KEY_SECRET=dev-secret
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - serverwar-network
+
+  postgres:
+    image: postgres:16-alpine
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+      - POSTGRES_DB=serverwar
+      - POSTGRES_MAX_CONNECTIONS=300
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - serverwar-network
+
+  redis:
+    image: redis:8.6-alpine
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    restart: unless-stopped
+    networks:
+      - serverwar-network
+
+volumes:
+  postgres-data:
+  redis-data:
+
+networks:
+  serverwar-network:
+    driver: bridge

@@ -1,0 +1,10 @@
+{
+  "blocked_usernames": [
+    "admin",
+    "hacker123"
+  ],
+  "blocked_words": [
+    "shit",
+    "asshole"
+  ]
+}

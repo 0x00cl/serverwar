@@ -1,0 +1,21 @@
+[{
+    "lang": "curl",
+    "label": "cURL",
+    "source": "curl -X POST https://api.serverwar.0x00.cl/v1/players/register \\\n  -H \"Content-Type: application/json\" \\\n  -H \"X-API-Client: web\" \\\n  -d '{\"username\": \"hacker123\"}'"
+}, {
+    "lang": "python",
+    "label": "Python (httpx)",
+    "source": "import httpx\n\nresponse = httpx.post(\n    \"https://api.serverwar.0x00.cl/v1/players/register\",\n    json={\"username\": \"hacker123\"},\n    headers={\n        \"Content-Type\": \"application/json\",\n        \"X-API-Client\": \"web\"\n    }\n)\nprint(response.json())"
+}, {
+    "lang": "Java",
+    "source": "import java.net.URI;\nimport java.net.http.HttpClient;\nimport java.net.http.HttpRequest;\nimport java.net.http.HttpResponse;\n\nHttpClient client = HttpClient.newHttpClient();\nHttpRequest request = HttpRequest.newBuilder()\n    .uri(URI.create(\"https://api.serverwar.0x00.cl/v1/players/register\"))\n    .header(\"Content-Type\", \"application/json\")\n    .header(\"X-API-Client\", \"web\")\n    .POST(HttpRequest.BodyPublishers.ofString(\"{\\\"username\\\": \\\"hacker123\\\"}\"))\n    .build();\n\nHttpResponse<String> response = client.send(request, HttpResponse.BodyHandlers.ofString());\nSystem.out.println(response.body());"
+}, {
+    "lang": "Go",
+    "source": "package main\n\nimport (\n\t\"bytes\"\n\t\"net/http\"\n)\n\nfunc main() {\n\tdata := []byte(`{\"username\": \"hacker123\"}`)\n\treq, _ := http.NewRequest(\"POST\", \"https://api.serverwar.0x00.cl/v1/players/register\", bytes.NewBuffer(data))\n\treq.Header.Set(\"Content-Type\", \"application/json\")\n\treq.Header.Set(\"X-API-Client\", \"web\")\n\n\tclient := &http.Client{}\n\tresp, _ := client.Do(req)\n\tdefer resp.Body.Close()\n\t// handle response\n}"
+}, {
+    "lang": "Ruby",
+    "source": "require 'net/http'\nrequire 'json'\n\nuri = URI('https://api.serverwar.0x00.cl/v1/players/register')\nhttp = Net::HTTP.new(uri.host, uri.port)\nhttp.use_ssl = true\n\nrequest = Net::HTTP::Post.new(uri)\nrequest['Content-Type'] = 'application/json'\nrequest['X-API-Client'] = 'web'\nrequest.body = JSON.generate({ username: 'hacker123' })\n\nresponse = http.request(request)\nputs response.body"
+}, {
+    "lang": "PowerShell",
+    "source": "$body = @{\n    username = \"hacker123\"\n} | ConvertTo-Json\n\nInvoke-RestMethod -Uri \"https://api.serverwar.0x00.cl/v1/players/register\" `\n    -Method Post `\n    -Headers @{\n        \"Content-Type\" = \"application/json\"\n        \"X-API-Client\" = \"web\"\n    } `\n    -Body $body"
+}]
