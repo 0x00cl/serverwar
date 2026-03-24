@@ -59,7 +59,8 @@ type RateLimitConfig struct {
 }
 
 type LogConfig struct {
-	Level string
+	Level                string
+	RequestLoggerEnabled bool
 }
 
 type SecurityConfig struct {
@@ -109,7 +110,8 @@ func Load() (*Config, error) {
 			BlockedWordsFile:        getEnv("SECURITY_BLOCKED_WORDS_FILE", "config/blocked_words.json"),
 		},
 		Log: LogConfig{
-			Level: getEnv("LOG_LEVEL", "info"),
+			Level:                getEnv("LOG_LEVEL", "info"),
+			RequestLoggerEnabled: getBoolEnv("REQUEST_LOGGER_ENABLED", true),
 		},
 	}
 

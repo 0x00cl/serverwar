@@ -94,7 +94,7 @@ func main() {
 	serverCache := redis.NewServerCache(redisClient)
 	leaderboardStore := redis.NewLeaderboardStore(redisClient)
 
-	registrationLimiter := redis.NewRegistrationLimiter(redisClient.GetClient(), cfg.Security.RegistrationLimitWindow)
+	registrationLimiter := redis.NewRegistrationLimiter(redisClient.GetClient(), cfg.Security.RegistrationLimitWindow, cfg.Security.RegistrationLimitPerIP)
 
 	playerService, err := service.NewPlayerService(db, playerRepo, serverRepo, eventRepo, sessionStore, registrationLimiter, leaderboardStore, cfg.Game, cfg.Security)
 	if err != nil {
@@ -136,9 +136,11 @@ func main() {
 	})
 
 	app.Use(recoverer.New())
-	app.Use(logger.New(logger.Config{
-		TimeFormat: time.RFC3339,
-	}))
+	if cfg.Log.RequestLoggerEnabled {
+		app.Use(logger.New(logger.Config{
+			TimeFormat: time.RFC3339,
+		}))
+	}
 	app.Use(limiter.New(limiter.Config{
 		Max:        cfg.RateLimit.Requests,
 		Expiration: cfg.RateLimit.Window,

@@ -7,6 +7,7 @@ import (
 	"context"
 	"errors"
 	"serverwar/internal/gameerrors"
+	"strconv"
 	"time"
 
 	"github.com/redis/go-redis/v9"
@@ -16,35 +17,57 @@ import (
 type RegistrationLimiter struct {
 	client *redis.Client
 	window time.Duration
+	limit  int
 }
 
-func NewRegistrationLimiter(client *redis.Client, window time.Duration) *RegistrationLimiter {
+func NewRegistrationLimiter(client *redis.Client, window time.Duration, limit int) *RegistrationLimiter {
 	return &RegistrationLimiter{
 		client: client,
 		window: window,
+		limit:  limit,
 	}
 }
 
-// GetRegistrationByIP checks if an IP has already registered within the window.
-func (r *RegistrationLimiter) GetRegistrationByIP(ctx context.Context, ip string) (string, error) {
+// GetRegistrationCount returns the number of registrations for an IP within the window.
+func (r *RegistrationLimiter) GetRegistrationCount(ctx context.Context, ip string) (int, error) {
 	key := "registration:" + ip
 
 	result, err := r.client.Get(ctx, key).Result()
 	if errors.Is(err, redis.Nil) {
-		return "", nil
+		return 0, nil
 	}
 
 	if err != nil {
-		return "", gameerrors.Internal(err)
+		return 0, gameerrors.Internal(err)
 	}
 
-	return result, nil
+	count, err := strconv.Atoi(result)
+	if err != nil {
+		return 0, gameerrors.Internal(err)
+	}
+
+	return count, nil
 }
 
-func (r *RegistrationLimiter) RecordRegistration(ctx context.Context, ip string, playerID string) error {
+// RecordRegistration increments the registration count for an IP.
+func (r *RegistrationLimiter) RecordRegistration(ctx context.Context, ip string) error {
 	key := "registration:" + ip
 
-	return r.client.Set(ctx, key, playerID, r.window).Err()
+	// Use INCR to atomically increment the count
+	count, err := r.client.Incr(ctx, key).Result()
+	if err != nil {
+		return gameerrors.Internal(err)
+	}
+
+	// If this is the first increment, set the expiration
+	if count == 1 {
+		err = r.client.Expire(ctx, key, r.window).Err()
+		if err != nil {
+			return gameerrors.Internal(err)
+		}
+	}
+
+	return nil
 }
 
 func (r *RegistrationLimiter) DeleteRegistration(ctx context.Context, ip string) error {

@@ -310,16 +310,16 @@ func NewMockRegistrationLimiter() *MockRegistrationLimiter {
 	return &MockRegistrationLimiter{}
 }
 
-// GetRegistrationByIP mocks getting registration by IP.
-func (m *MockRegistrationLimiter) GetRegistrationByIP(ctx context.Context, ip string) (string, error) {
+// GetRegistrationCount mocks getting registration count by IP.
+func (m *MockRegistrationLimiter) GetRegistrationCount(ctx context.Context, ip string) (int, error) {
 	args := m.Called(ctx, ip)
 
-	return args.String(0), args.Error(1)
+	return args.Int(0), args.Error(1)
 }
 
 // RecordRegistration mocks recording a registration.
-func (m *MockRegistrationLimiter) RecordRegistration(ctx context.Context, ip string, playerID string) error {
-	args := m.Called(ctx, ip, playerID)
+func (m *MockRegistrationLimiter) RecordRegistration(ctx context.Context, ip string) error {
+	args := m.Called(ctx, ip)
 
 	return args.Error(0)
 }

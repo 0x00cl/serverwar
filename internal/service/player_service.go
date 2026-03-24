@@ -100,11 +100,12 @@ func (s *PlayerService) Register(ctx context.Context, req RegisterPlayerRequest,
 
 	// Check IP-based registration limit
 	if s.registrationLimiter != nil {
-		existingPlayerID, err := s.registrationLimiter.GetRegistrationByIP(ctx, clientIP)
-		if err == nil && existingPlayerID != "" {
-			return nil, domain.ErrRegistrationLimited
-		} else if err != nil {
+		registrationCount, err := s.registrationLimiter.GetRegistrationCount(ctx, clientIP)
+		if err != nil {
 			return nil, err
+		}
+		if registrationCount >= s.secConfig.RegistrationLimitPerIP {
+			return nil, domain.ErrRegistrationLimited
 		}
 	}
 
@@ -183,7 +184,7 @@ func (s *PlayerService) Register(ctx context.Context, req RegisterPlayerRequest,
 
 	// Post-commit non-critical operations (outside transaction)
 	if s.registrationLimiter != nil {
-		err := s.registrationLimiter.RecordRegistration(ctx, clientIP, player.ID.String())
+		err := s.registrationLimiter.RecordRegistration(ctx, clientIP)
 		if err != nil {
 			log.Error(err)
 		}
