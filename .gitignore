@@ -69,3 +69,5 @@ web/docs/*
 !web/docs/codeSamples
 !web/docs/assets
 !web/docs/template.hbs
+
+bin/

@@ -1,4 +1,4 @@
-.PHONY: build run test test-unit test-integration test-coverage clean podman-up podman-down migrate-up migrate-down swagger swagger-html
+.PHONY: build build-all run test test-unit test-integration test-coverage clean podman-up podman-down migrate-up migrate-down swagger swagger-html
 
 BINARY=serverwar
 
@@ -13,6 +13,14 @@ MAIN_PACKAGE=./cmd/server
 
 build:
 	$(GOBUILD) -o $(BINARY) $(MAIN_PACKAGE)
+
+build-all:
+	@mkdir -p bin
+	GOOS=linux GOARCH=amd64 $(GOBUILD) -o bin/$(BINARY)-linux-amd64 $(MAIN_PACKAGE)
+	GOOS=linux GOARCH=arm64 $(GOBUILD) -o bin/$(BINARY)-linux-arm64 $(MAIN_PACKAGE)
+	GOOS=windows GOARCH=amd64 $(GOBUILD) -o bin/$(BINARY)-windows-amd64.exe $(MAIN_PACKAGE)
+	GOOS=darwin GOARCH=amd64 $(GOBUILD) -o bin/$(BINARY)-darwin-amd64 $(MAIN_PACKAGE)
+	GOOS=darwin GOARCH=arm64 $(GOBUILD) -o bin/$(BINARY)-darwin-arm64 $(MAIN_PACKAGE)
 
 run:
 	$(GOBUILD) -o $(BINARY) $(MAIN_PACKAGE)
@@ -53,6 +61,7 @@ test-integration-coverage:
 clean:
 	$(GOCLEAN)
 	rm -f $(BINARY)
+	rm -rf bin/
 	rm -f coverage.out coverage.html
 
 # Download dependencies
@@ -114,6 +123,7 @@ swagger-html: swagger
 help:
 	@echo "Available targets:"
 	@echo "  build                   - Build the binary"
+	@echo "  build-all               - Build for multiple OS and architectures"
 	@echo "  run                     - Build and run the binary"
 	@echo "  test                    - Run all tests"
 	@echo "  test-unit               - Run unit tests only (fast, no Podman)"
